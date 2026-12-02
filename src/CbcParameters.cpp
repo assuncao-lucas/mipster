@@ -633,6 +633,8 @@ void CbcParameters::addCbcParams() {
   parameters_[CbcParam::FPFIXINGMODE]->setTopic("Heuristics");
   parameters_[CbcParam::FPACCUMULATE]->setTopic("Heuristics");
   parameters_[CbcParam::FPRUNMODE]->setTopic("Heuristics");
+  parameters_[CbcParam::KERNELPUMPINNER]->setTopic("Heuristics");
+  parameters_[CbcParam::KERNELPUMPOBJECTIVE]->setTopic("Heuristics");
   parameters_[CbcParam::BOUNDPROPLEVEL]->setTopic("MIP Preprocessing \u2014 Bound Propagation");
   parameters_[CbcParam::CLQSTRENGTHENING]->setTopic("MIP Preprocessing");
   parameters_[CbcParam::NODEBOUNDPROP]->setTopic("MIP Preprocessing \u2014 Bound Propagation");
@@ -657,6 +659,7 @@ void CbcParameters::addCbcParams() {
   parameters_[CbcParam::LPTIMEFREQ]->setTopic("Output");
   parameters_[CbcParam::FPUMPTIMEFREQ]->setTopic("Output");
   parameters_[CbcParam::RINSCLOSEMAXDIST]->setTopic("Heuristics");
+  parameters_[CbcParam::KERNELPUMPTIME]->setTopic("Heuristics");
 
   // Integer params — Cuts
   for (int code : {CbcParam::CUTDEPTH, CbcParam::CUTLENGTH,
@@ -676,6 +679,8 @@ void CbcParameters::addCbcParams() {
                     CbcParam::FEASIBILITYJUMPMAXSOL,
                     CbcParam::FEASIBILITYJUMPSTALL,
                     CbcParam::FEASIBILITYJUMPDEPTH,
+                    CbcParam::KERNELPUMPLAYERS,
+                    CbcParam::KERNELPUMPPASSES,
                     CbcParam::TREECUTDEPTH,
                     CbcParam::HEURDECAY,
                     CbcParam::FPUMPITS, CbcParam::FPUMPTUNE,
@@ -958,6 +963,12 @@ void CbcParameters::setDefaults(int strategy) {
      parameters_[CbcParam::FEASIBILITYJUMPMAXSOL]->setDefault(1);
      parameters_[CbcParam::FEASIBILITYJUMPSTALL]->setDefault(256);
      parameters_[CbcParam::FEASIBILITYJUMPDEPTH]->setDefault(6);
+     parameters_[CbcParam::KERNELPUMP]->setDefault("off");
+     parameters_[CbcParam::KERNELPUMPINNER]->setDefault("fpump");
+     parameters_[CbcParam::KERNELPUMPOBJECTIVE]->setDefault("minBinaries");
+     parameters_[CbcParam::KERNELPUMPLAYERS]->setDefault(10);
+     parameters_[CbcParam::KERNELPUMPPASSES]->setDefault(100);
+     parameters_[CbcParam::KERNELPUMPTIME]->setDefault(60.0);
      parameters_[CbcParam::TREECUTDEPTH]->setDefault(6);
      parameters_[CbcParam::HEURDECAY]->setDefault(0);
      parameters_[CbcParam::RENS]->setDefault("off");
@@ -1896,6 +1907,32 @@ void CbcParameters::addCbcSolverKwdParams() {
   parameters_[CbcParam::FPRUNMODE]->appendKwd("afterRootCuts", 2);
   parameters_[CbcParam::FPRUNMODE]->appendKwd("alwaysTwice", 11);
 
+  parameters_[CbcParam::KERNELPUMPINNER]->setup(
+      "kernelPumpInner",
+      "Heuristic the Kernel Pump runs on each kernel/bucket subproblem",
+      "Feasibility heuristic run on each restricted problem of the Kernel "
+      "Pump.\n"
+      "  fpump: the feasibility pump (default, and the only one so far)");
+  parameters_[CbcParam::KERNELPUMPINNER]->appendKwd(
+      "fpump", CbcHeuristicKernelPump::InnerFeasibilityPump);
+
+  parameters_[CbcParam::KERNELPUMPOBJECTIVE]->setup(
+      "kernelPumpObj!ective",
+      "Objective of the LP that builds the Kernel Pump kernel",
+      "Objective of the LP relaxation used to build the kernel and the "
+      "buckets, and of the first LP of the inner heuristic.\n"
+      "  original: the problem's own objective\n"
+      "  minBinaries: minimise the sum of the binary variables (default)\n"
+      "  maxBinaries: maximise the sum of the binary variables\n"
+      "minBinaries had the highest success rate in the Kernel Pump paper; "
+      "original usually gives better first solutions.");
+  parameters_[CbcParam::KERNELPUMPOBJECTIVE]->appendKwd(
+      "original", CbcHeuristicKernelPump::KernelObjOriginal);
+  parameters_[CbcParam::KERNELPUMPOBJECTIVE]->appendKwd(
+      "minBinaries", CbcHeuristicKernelPump::KernelObjMinBinaries);
+  parameters_[CbcParam::KERNELPUMPOBJECTIVE]->appendKwd(
+      "maxBinaries", CbcHeuristicKernelPump::KernelObjMaxBinaries);
+
   parameters_[CbcParam::SOSPRIORITIZE]->setup(
       "sosP!rioritize", "How to deal with SOS priorities",
       "This sets priorities for SOS.  Values 'high' and 'low' just set a "
@@ -2127,6 +2164,15 @@ void CbcParameters::addCbcSolverDblParams() {
       "Tighten bounds using value times largest activity at continuous "
       "solution",
       0.0, COIN_DBL_MAX, "This sleazy trick can help on some problems.");
+
+  parameters_[CbcParam::KERNELPUMPTIME]->setup(
+      "kernelPumpTime",
+      "Time budget in seconds for the Kernel Pump heuristic",
+      0.0, COIN_DBL_MAX,
+      "Wall-clock budget for one Kernel Pump call, shared by its "
+      "subproblems; it never exceeds the remaining overall time limit. "
+      "Default: 60.",
+      CoinParam::displayPriorityLow);
 
   parameters_[CbcParam::RINSCLOSEMAXDIST]->setup(
       "rinsClose!MaxDist",
@@ -3363,6 +3409,33 @@ void CbcParameters::addCbcSolverHeurParams() {
       "Uses 1/4 of the root effort budget per tree node call.",
       CoinParam::displayPriorityLow);
 
+  parameters_[CbcParam::KERNELPUMP]->setup(
+      "kernelPump", "Whether to use the Kernel Pump heuristic",
+      "The Kernel Pump splits the binary variables into a kernel and a "
+      "sequence of buckets, ordered by how far their LP values are from "
+      "integrality, and runs a feasibility pump on growing restricted "
+      "problems (kernel, then kernel plus each bucket in turn) until one "
+      "yields a feasible solution. It runs once, at the root, while there "
+      "is no incumbent. See Assuncao, Urrutia and Santos, Mathematical "
+      "Programming Computation (2026). " HEURISTICS_LONGHELP);
+
+  parameters_[CbcParam::KERNELPUMPLAYERS]->setup(
+      "kernelPumpLayers",
+      "Number of distance-to-integrality layers of the Kernel Pump",
+      1, 1000,
+      "The binary variables are split into this many ranges of distance "
+      "to integrality (plus one for the far end), each one further split "
+      "by the sign of the reduced cost. Default: 10.",
+      CoinParam::displayPriorityLow);
+
+  parameters_[CbcParam::KERNELPUMPPASSES]->setup(
+      "kernelPumpPasses",
+      "Feasibility pump passes per Kernel Pump subproblem",
+      1, COIN_INT_MAX,
+      "Maximum number of pumping passes of the feasibility pump run on "
+      "each kernel/bucket subproblem. Default: 100.",
+      CoinParam::displayPriorityLow);
+
   parameters_[CbcParam::TREECUTDEPTH]->setup(
       "treeCutDepth",
       "Maximum depth at which cuts (and in-loop heuristics) run at tree nodes",
@@ -3425,6 +3498,7 @@ void CbcParameters::addCbcSolverHeurParams() {
      case CbcParam::PROXIMITY:
      case CbcParam::RANDROUND:
      case CbcParam::FEASIBILITYJUMP:
+     case CbcParam::KERNELPUMP:
      case CbcParam::RENS:
      case CbcParam::RINS:
      case CbcParam::ROUNDING:
@@ -3782,6 +3856,20 @@ CbcParameters::HeurMode CbcParameters::getFeasibilityJump(CbcHeuristic *&gen,
   }
   gen = dynamic_cast<CbcHeuristic *>(feasibilityJump_.proto_);
   return (feasibilityJump_.mode_);
+}
+
+CbcParameters::HeurMode CbcParameters::getKernelPump(CbcHeuristic *&gen,
+                                                      bool alwaysCreate)
+{
+  if (kernelPump_.mode_ != CbcParameters::HeurOff &&
+      (kernelPump_.proto_ == 0 || alwaysCreate)) {
+    if (kernelPump_.proto_) {
+      delete kernelPump_.proto_;
+    }
+    kernelPump_.proto_ = new CbcHeuristicKernelPump(*model_);
+  }
+  gen = dynamic_cast<CbcHeuristic *>(kernelPump_.proto_);
+  return (kernelPump_.mode_);
 }
 
 CbcParameters::HeurMode CbcParameters::getFeasPump(CbcHeuristic *&gen,

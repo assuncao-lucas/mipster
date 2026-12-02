@@ -71,6 +71,7 @@ libmipster_la_SOURCES = \
 	CbcHeuristicPivotAndFix.cpp CbcHeuristicPivotAndFix.hpp \
 	CbcHeuristicRandRound.cpp CbcHeuristicRandRound.hpp \
 	CbcHeuristicFeasibilityJump.cpp CbcHeuristicFeasibilityJump.hpp \
+	CbcHeuristicKernelPump.cpp CbcHeuristicKernelPump.hpp \
 	CbcHeuristicRENS.cpp CbcHeuristicRENS.hpp \
 	CbcHeuristicRINS.cpp CbcHeuristicRINS.hpp \
 	CbcHeuristicVND.cpp CbcHeuristicVND.hpp \
@@ -219,6 +220,7 @@ includecoin_HEADERS = \
 	CbcHeuristicRandRound.hpp \
 	CbcHeuristicFeasibilityJump.hpp \
 	feasibilityjump.hh \
+	CbcHeuristicKernelPump.hpp \
 	CbcHeuristicRENS.hpp \
 	CbcHeuristicRINS.hpp \
 	CbcHeuristicVND.hpp \

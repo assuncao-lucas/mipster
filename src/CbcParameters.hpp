@@ -54,6 +54,7 @@
 #include "CbcHeuristicLocal.hpp"
 #include "CbcHeuristicPivotAndFix.hpp"
 #include "CbcHeuristicFeasibilityJump.hpp"
+#include "CbcHeuristicKernelPump.hpp"
 #include "CbcHeuristicRENS.hpp"
 #include "CbcHeuristicRINS.hpp"
 #include "CbcHeuristicRandRound.hpp"
@@ -1296,6 +1297,23 @@ public:
   /*! \brief Get mode for use of Feasibility Jump heuristic. */
   CbcParameters::HeurMode getFeasibilityJumpMode() { return (feasibilityJump_.mode_); }
 
+  /*! \brief Obtain a Kernel Pump heuristic.
+
+      By default, any existing object is deleted and a new object is created and
+      loaded with \c model. Set alwaysCreate = false to return an existing
+      object if one exists.
+    */
+  CbcParameters::HeurMode getKernelPump(CbcHeuristic *&gen,
+                                        bool alwaysCreate = true);
+
+  /*! \brief Set mode for use of Kernel Pump heuristic. */
+  inline void setKernelPumpMode(CbcParameters::HeurMode mode) {
+    kernelPump_.mode_ = mode;
+  }
+
+  /*! \brief Get mode for use of Kernel Pump heuristic. */
+  CbcParameters::HeurMode getKernelPumpMode() { return (kernelPump_.mode_); }
+
   /*! \brief Obtain a RENS heuristic.
 
       By default, any existing object is deleted and a new object is created and
@@ -2517,6 +2535,9 @@ private:
 
   /*! \brief Control variable and prototype for Feasibility Jump heuristic */
   HeuristicSettings<CbcHeuristicFeasibilityJump> feasibilityJump_;
+
+  /*! \brief Control variable and prototype for Kernel Pump heuristic */
+  HeuristicSettings<CbcHeuristicKernelPump> kernelPump_;
 
   /*! \brief Control variable and prototype for RENS heuristic */
   HeuristicSettings<CbcHeuristicRENS> rens_;

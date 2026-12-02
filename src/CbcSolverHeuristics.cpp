@@ -26,6 +26,7 @@
 #include "CbcHeuristicFPump.hpp"
 #include "CbcHeuristicGreedy.hpp"
 #include "CbcHeuristicFeasibilityJump.hpp"
+#include "CbcHeuristicKernelPump.hpp"
 #include "CbcHeuristicRINS.hpp"
 #include "CbcHeuristicRandRound.hpp"
 #include "CbcHeuristicVND.hpp"
@@ -1205,6 +1206,7 @@ int doHeuristics(CbcModel *model, int type, CbcParameters &parameters,
   int usePivotF = parameters[CbcParam::PIVOTANDFIX]->modeVal();
   int useRand = parameters[CbcParam::RANDROUND]->modeVal();
   int useFeasibilityJump = parameters[CbcParam::FEASIBILITYJUMP]->modeVal();
+  int useKernelPump = parameters[CbcParam::KERNELPUMP]->modeVal();
   int useRINS = parameters[CbcParam::RINS]->modeVal();
   int useRENS = parameters[CbcParam::RENS]->modeVal();
   int useVND = parameters[CbcParam::VND]->modeVal();
@@ -1243,6 +1245,22 @@ int doHeuristics(CbcModel *model, int type, CbcParameters &parameters,
     heuristicFJ.setIntegerTolerance(
       parameters[CbcParam::INTEGERTOLERANCE]->dblVal());
     model->addHeuristic(&heuristicFJ);
+    anyToDo = true;
+  }
+  // Kernel Pump: runs the feasibility pump on growing restricted problems.
+  // Placed after FJ (cheap) and before FPump; it does not run once there is
+  // an incumbent, e.g. one found by FJ.
+  if (useKernelPump >= kType && useKernelPump <= kType + 1) {
+    CbcHeuristicKernelPump heuristicKP(*model);
+    heuristicKP.setHeuristicName("KernelPump");
+    heuristicKP.setKernelObjective(static_cast< CbcHeuristicKernelPump::KernelObjective >(
+      parameters[CbcParam::KERNELPUMPOBJECTIVE]->modeVal()));
+    heuristicKP.setInnerHeuristic(static_cast< CbcHeuristicKernelPump::InnerHeuristic >(
+      parameters[CbcParam::KERNELPUMPINNER]->modeVal()));
+    heuristicKP.setNumberLayers(parameters[CbcParam::KERNELPUMPLAYERS]->intVal());
+    heuristicKP.setMaximumPasses(parameters[CbcParam::KERNELPUMPPASSES]->intVal());
+    heuristicKP.setMaximumTime(parameters[CbcParam::KERNELPUMPTIME]->dblVal());
+    model->addHeuristic(&heuristicKP);
     anyToDo = true;
   }
   // FPump: expensive LP-based heuristic; runs after FJ so it can be skipped if FJ found a solution

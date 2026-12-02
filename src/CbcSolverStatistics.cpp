@@ -154,6 +154,7 @@ const std::vector<std::string> &CbcSolverStatistics::knownHeuristics()
     "linked",
     "Partial solution given",
     "FeasibilityJump",
+    "KernelPump",
     "Dantzig-Wolfe-expansion",
     "RINS",
     "RENS",

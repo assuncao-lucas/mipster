@@ -145,6 +145,7 @@ void CbcCrashHandler(int sig);
 #include "CbcHeuristicLocal.hpp"
 #include "CbcHeuristicPivotAndFix.hpp"
 #include "CbcHeuristicFeasibilityJump.hpp"
+#include "CbcHeuristicKernelPump.hpp"
 #include "CbcHeuristicRINS.hpp"
 #include "CbcHeuristicRandRound.hpp"
 #include "CbcMessage.hpp"
@@ -8016,6 +8017,8 @@ int CbcSolver::run(std::deque< std::string > inputQueue,
         case CbcParam::RENS:
           break;
         case CbcParam::FEASIBILITYJUMP:
+          break;
+        case CbcParam::KERNELPUMP:
           break;
         case CbcParam::CUTSTRATEGY:
           gomoryMode = mode;
