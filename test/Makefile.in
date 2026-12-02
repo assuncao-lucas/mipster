@@ -130,7 +130,8 @@ bin_PROGRAMS = CInterfaceTest$(EXEEXT) \
 	CInterfaceTest_steiner$(EXEEXT) \
 	CInterfaceTest_fcnf_fixtures$(EXEEXT) \
 	CInterfaceTest_parity$(EXEEXT) CInterfaceTest_upms$(EXEEXT) \
-	CInterfaceTest_gap$(EXEEXT) CInterfaceTest_leo1$(EXEEXT)
+	CInterfaceTest_gap$(EXEEXT) CInterfaceTest_leo1$(EXEEXT) \
+	CInterfaceTest_kernelpump$(EXEEXT)
 noinst_PROGRAMS = gen_miclsp_solutions$(EXEEXT)
 subdir = test
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -239,6 +240,11 @@ am_CInterfaceTest_kantorovich_OBJECTS =  \
 CInterfaceTest_kantorovich_OBJECTS =  \
 	$(am_CInterfaceTest_kantorovich_OBJECTS)
 CInterfaceTest_kantorovich_DEPENDENCIES = ../src/libmipster.la
+am_CInterfaceTest_kernelpump_OBJECTS =  \
+	CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.$(OBJEXT)
+CInterfaceTest_kernelpump_OBJECTS =  \
+	$(am_CInterfaceTest_kernelpump_OBJECTS)
+CInterfaceTest_kernelpump_DEPENDENCIES = ../src/libmipster.la
 am_CInterfaceTest_leo1_OBJECTS =  \
 	CInterfaceTest_leo1-CInterfaceTest_leo1.$(OBJEXT)
 CInterfaceTest_leo1_OBJECTS = $(am_CInterfaceTest_leo1_OBJECTS)
@@ -415,6 +421,8 @@ am__depfiles_remade = ./$(DEPDIR)/CInterfaceTest.Po \
 	./$(DEPDIR)/CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.Po \
 	./$(DEPDIR)/CInterfaceTest_jssp_fixtures-dummy.Po \
 	./$(DEPDIR)/CInterfaceTest_kantorovich.Po \
+	./$(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Po \
+	./$(DEPDIR)/CInterfaceTest_kernelpump-dummy.Po \
 	./$(DEPDIR)/CInterfaceTest_leo1-CInterfaceTest_leo1.Po \
 	./$(DEPDIR)/CInterfaceTest_leo1-dummy.Po \
 	./$(DEPDIR)/CInterfaceTest_mdkp_random.Po \
@@ -529,6 +537,8 @@ SOURCES = $(CInterfaceTest_SOURCES) \
 	$(nodist_EXTRA_CInterfaceTest_jssp_fixtures_SOURCES) \
 	$(CInterfaceTest_kantorovich_SOURCES) \
 	$(nodist_EXTRA_CInterfaceTest_kantorovich_SOURCES) \
+	$(CInterfaceTest_kernelpump_SOURCES) \
+	$(nodist_EXTRA_CInterfaceTest_kernelpump_SOURCES) \
 	$(CInterfaceTest_leo1_SOURCES) \
 	$(nodist_EXTRA_CInterfaceTest_leo1_SOURCES) \
 	$(CInterfaceTest_mdkp_random_SOURCES) \
@@ -1201,6 +1211,10 @@ CInterfaceTest_parity_SOURCES = CInterfaceTest_parity.c
 nodist_EXTRA_CInterfaceTest_parity_SOURCES = dummy.cpp
 CInterfaceTest_parity_CPPFLAGS = $(AM_CPPFLAGS) -DFIXTURE_DIR=\"$(FIXTURE_DIR_VAL)\"
 CInterfaceTest_parity_LDADD = ../src/libmipster.la
+CInterfaceTest_kernelpump_SOURCES = CInterfaceTest_kernelpump.c
+nodist_EXTRA_CInterfaceTest_kernelpump_SOURCES = dummy.cpp
+CInterfaceTest_kernelpump_CPPFLAGS = $(AM_CPPFLAGS) -DFIXTURE_DIR=\"$(FIXTURE_DIR_VAL)\"
+CInterfaceTest_kernelpump_LDADD = ../src/libmipster.la
 all: all-am
 
 .SUFFIXES:
@@ -1354,6 +1368,10 @@ CInterfaceTest_jssp_fixtures$(EXEEXT): $(CInterfaceTest_jssp_fixtures_OBJECTS) $
 CInterfaceTest_kantorovich$(EXEEXT): $(CInterfaceTest_kantorovich_OBJECTS) $(CInterfaceTest_kantorovich_DEPENDENCIES) $(EXTRA_CInterfaceTest_kantorovich_DEPENDENCIES) 
 	@rm -f CInterfaceTest_kantorovich$(EXEEXT)
 	$(AM_V_CXXLD)$(CXXLINK) $(CInterfaceTest_kantorovich_OBJECTS) $(CInterfaceTest_kantorovich_LDADD) $(LIBS)
+
+CInterfaceTest_kernelpump$(EXEEXT): $(CInterfaceTest_kernelpump_OBJECTS) $(CInterfaceTest_kernelpump_DEPENDENCIES) $(EXTRA_CInterfaceTest_kernelpump_DEPENDENCIES) 
+	@rm -f CInterfaceTest_kernelpump$(EXEEXT)
+	$(AM_V_CXXLD)$(CXXLINK) $(CInterfaceTest_kernelpump_OBJECTS) $(CInterfaceTest_kernelpump_LDADD) $(LIBS)
 
 CInterfaceTest_leo1$(EXEEXT): $(CInterfaceTest_leo1_OBJECTS) $(CInterfaceTest_leo1_DEPENDENCIES) $(EXTRA_CInterfaceTest_leo1_DEPENDENCIES) 
 	@rm -f CInterfaceTest_leo1$(EXEEXT)
@@ -1528,6 +1546,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_jssp_fixtures-dummy.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_kantorovich.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_kernelpump-dummy.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_leo1-CInterfaceTest_leo1.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_leo1-dummy.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/CInterfaceTest_mdkp_random.Po@am__quote@ # am--include-marker
@@ -1740,6 +1760,20 @@ CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.obj: CInterfaceTest_js
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='CInterfaceTest_jssp_fixtures.c' object='CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_jssp_fixtures_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.obj `if test -f 'CInterfaceTest_jssp_fixtures.c'; then $(CYGPATH_W) 'CInterfaceTest_jssp_fixtures.c'; else $(CYGPATH_W) '$(srcdir)/CInterfaceTest_jssp_fixtures.c'; fi`
+
+CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.o: CInterfaceTest_kernelpump.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.o -MD -MP -MF $(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Tpo -c -o CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.o `test -f 'CInterfaceTest_kernelpump.c' || echo '$(srcdir)/'`CInterfaceTest_kernelpump.c
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Tpo $(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='CInterfaceTest_kernelpump.c' object='CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.o `test -f 'CInterfaceTest_kernelpump.c' || echo '$(srcdir)/'`CInterfaceTest_kernelpump.c
+
+CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.obj: CInterfaceTest_kernelpump.c
+@am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.obj -MD -MP -MF $(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Tpo -c -o CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.obj `if test -f 'CInterfaceTest_kernelpump.c'; then $(CYGPATH_W) 'CInterfaceTest_kernelpump.c'; else $(CYGPATH_W) '$(srcdir)/CInterfaceTest_kernelpump.c'; fi`
+@am__fastdepCC_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Tpo $(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Po
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	$(AM_V_CC)source='CInterfaceTest_kernelpump.c' object='CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCC_FALSE@	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCC_FALSE@	$(AM_V_CC@am__nodep@)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -c -o CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.obj `if test -f 'CInterfaceTest_kernelpump.c'; then $(CYGPATH_W) 'CInterfaceTest_kernelpump.c'; else $(CYGPATH_W) '$(srcdir)/CInterfaceTest_kernelpump.c'; fi`
 
 CInterfaceTest_leo1-CInterfaceTest_leo1.o: CInterfaceTest_leo1.c
 @am__fastdepCC_TRUE@	$(AM_V_CC)$(CC) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_leo1_CPPFLAGS) $(CPPFLAGS) $(AM_CFLAGS) $(CFLAGS) -MT CInterfaceTest_leo1-CInterfaceTest_leo1.o -MD -MP -MF $(DEPDIR)/CInterfaceTest_leo1-CInterfaceTest_leo1.Tpo -c -o CInterfaceTest_leo1-CInterfaceTest_leo1.o `test -f 'CInterfaceTest_leo1.c' || echo '$(srcdir)/'`CInterfaceTest_leo1.c
@@ -2114,6 +2148,20 @@ CInterfaceTest_jssp_fixtures-dummy.obj: dummy.cpp
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='dummy.cpp' object='CInterfaceTest_jssp_fixtures-dummy.obj' libtool=no @AMDEPBACKSLASH@
 @AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
 @am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_jssp_fixtures_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o CInterfaceTest_jssp_fixtures-dummy.obj `if test -f 'dummy.cpp'; then $(CYGPATH_W) 'dummy.cpp'; else $(CYGPATH_W) '$(srcdir)/dummy.cpp'; fi`
+
+CInterfaceTest_kernelpump-dummy.o: dummy.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT CInterfaceTest_kernelpump-dummy.o -MD -MP -MF $(DEPDIR)/CInterfaceTest_kernelpump-dummy.Tpo -c -o CInterfaceTest_kernelpump-dummy.o `test -f 'dummy.cpp' || echo '$(srcdir)/'`dummy.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/CInterfaceTest_kernelpump-dummy.Tpo $(DEPDIR)/CInterfaceTest_kernelpump-dummy.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='dummy.cpp' object='CInterfaceTest_kernelpump-dummy.o' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o CInterfaceTest_kernelpump-dummy.o `test -f 'dummy.cpp' || echo '$(srcdir)/'`dummy.cpp
+
+CInterfaceTest_kernelpump-dummy.obj: dummy.cpp
+@am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT CInterfaceTest_kernelpump-dummy.obj -MD -MP -MF $(DEPDIR)/CInterfaceTest_kernelpump-dummy.Tpo -c -o CInterfaceTest_kernelpump-dummy.obj `if test -f 'dummy.cpp'; then $(CYGPATH_W) 'dummy.cpp'; else $(CYGPATH_W) '$(srcdir)/dummy.cpp'; fi`
+@am__fastdepCXX_TRUE@	$(AM_V_at)$(am__mv) $(DEPDIR)/CInterfaceTest_kernelpump-dummy.Tpo $(DEPDIR)/CInterfaceTest_kernelpump-dummy.Po
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	$(AM_V_CXX)source='dummy.cpp' object='CInterfaceTest_kernelpump-dummy.obj' libtool=no @AMDEPBACKSLASH@
+@AMDEP_TRUE@@am__fastdepCXX_FALSE@	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) @AMDEPBACKSLASH@
+@am__fastdepCXX_FALSE@	$(AM_V_CXX@am__nodep@)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_kernelpump_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o CInterfaceTest_kernelpump-dummy.obj `if test -f 'dummy.cpp'; then $(CYGPATH_W) 'dummy.cpp'; else $(CYGPATH_W) '$(srcdir)/dummy.cpp'; fi`
 
 CInterfaceTest_leo1-dummy.o: dummy.cpp
 @am__fastdepCXX_TRUE@	$(AM_V_CXX)$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(CInterfaceTest_leo1_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT CInterfaceTest_leo1-dummy.o -MD -MP -MF $(DEPDIR)/CInterfaceTest_leo1-dummy.Tpo -c -o CInterfaceTest_leo1-dummy.o `test -f 'dummy.cpp' || echo '$(srcdir)/'`dummy.cpp
@@ -2516,6 +2564,8 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_jssp_fixtures-dummy.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_kantorovich.Po
+	-rm -f ./$(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Po
+	-rm -f ./$(DEPDIR)/CInterfaceTest_kernelpump-dummy.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_leo1-CInterfaceTest_leo1.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_leo1-dummy.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_mdkp_random.Po
@@ -2632,6 +2682,8 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/CInterfaceTest_jssp_fixtures-CInterfaceTest_jssp_fixtures.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_jssp_fixtures-dummy.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_kantorovich.Po
+	-rm -f ./$(DEPDIR)/CInterfaceTest_kernelpump-CInterfaceTest_kernelpump.Po
+	-rm -f ./$(DEPDIR)/CInterfaceTest_kernelpump-dummy.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_leo1-CInterfaceTest_leo1.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_leo1-dummy.Po
 	-rm -f ./$(DEPDIR)/CInterfaceTest_mdkp_random.Po
@@ -2733,7 +2785,7 @@ miplib3_tests: CInterfaceTest_miplib$(EXEEXT)
 
 .PHONY: test
 
-ctests: CInterfaceTest$(EXEEXT) CInterfaceTest_tsp_random$(EXEEXT) CInterfaceTest_fl_random$(EXEEXT) CInterfaceTest_mdkp_random$(EXEEXT) CInterfaceTest_miclsp$(EXEEXT) CInterfaceTest_nursesched$(EXEEXT) CInterfaceTest_a1$(EXEEXT) CInterfaceTest_graphdraw$(EXEEXT) CInterfaceTest_trdta5581$(EXEEXT) CInterfaceTest_trd445c$(EXEEXT) CInterfaceTest_trdtaunimep$(EXEEXT) CInterfaceTest_j3041_1$(EXEEXT) CInterfaceTest_yue20013$(EXEEXT) CInterfaceTest_etDecsi$(EXEEXT) CInterfaceTest_dano3_3$(EXEEXT) CInterfaceTest_attfInst1$(EXEEXT) CbcSolverLpTest$(EXEEXT) CInterfaceTest_advanced$(EXEEXT) CInterfaceTest_colgen$(EXEEXT) CInterfaceTest_construction$(EXEEXT) CInterfaceTest_facility$(EXEEXT) CInterfaceTest_jssp$(EXEEXT) CInterfaceTest_kantorovich$(EXEEXT) CInterfaceTest_mip_reopt$(EXEEXT) CInterfaceTest_new$(EXEEXT) CInterfaceTest_tsp_cuts$(EXEEXT) CInterfaceTest_qap$(EXEEXT) CInterfaceTest_setcover$(EXEEXT) CInterfaceTest_setpacking$(EXEEXT) CInterfaceTest_setpartitioning$(EXEEXT) CInterfaceTest_bpc$(EXEEXT) CInterfaceTest_mis$(EXEEXT) CInterfaceTest_fcnf_fixtures$(EXEEXT) CInterfaceTest_parity$(EXEEXT)
+ctests: CInterfaceTest$(EXEEXT) CInterfaceTest_tsp_random$(EXEEXT) CInterfaceTest_fl_random$(EXEEXT) CInterfaceTest_mdkp_random$(EXEEXT) CInterfaceTest_miclsp$(EXEEXT) CInterfaceTest_nursesched$(EXEEXT) CInterfaceTest_a1$(EXEEXT) CInterfaceTest_graphdraw$(EXEEXT) CInterfaceTest_trdta5581$(EXEEXT) CInterfaceTest_trd445c$(EXEEXT) CInterfaceTest_trdtaunimep$(EXEEXT) CInterfaceTest_j3041_1$(EXEEXT) CInterfaceTest_yue20013$(EXEEXT) CInterfaceTest_etDecsi$(EXEEXT) CInterfaceTest_dano3_3$(EXEEXT) CInterfaceTest_attfInst1$(EXEEXT) CbcSolverLpTest$(EXEEXT) CInterfaceTest_advanced$(EXEEXT) CInterfaceTest_colgen$(EXEEXT) CInterfaceTest_construction$(EXEEXT) CInterfaceTest_facility$(EXEEXT) CInterfaceTest_jssp$(EXEEXT) CInterfaceTest_kantorovich$(EXEEXT) CInterfaceTest_mip_reopt$(EXEEXT) CInterfaceTest_new$(EXEEXT) CInterfaceTest_tsp_cuts$(EXEEXT) CInterfaceTest_qap$(EXEEXT) CInterfaceTest_setcover$(EXEEXT) CInterfaceTest_setpacking$(EXEEXT) CInterfaceTest_setpartitioning$(EXEEXT) CInterfaceTest_bpc$(EXEEXT) CInterfaceTest_mis$(EXEEXT) CInterfaceTest_fcnf_fixtures$(EXEEXT) CInterfaceTest_parity$(EXEEXT) CInterfaceTest_kernelpump$(EXEEXT)
 	MIPSTER_FIXTURE_DIR=$(abs_srcdir)/fixtures $(srcdir)/run-mipster-tests
 
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
