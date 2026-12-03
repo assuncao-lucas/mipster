@@ -41,6 +41,14 @@ void setLpTimeLimit(OsiSolverInterface *solver, double seconds)
     clp->getModelPtr()->setMaximumWallSeconds(std::max(seconds, 0.0));
 }
 
+// Simplex variant used by the next resolve().  After an objective change the
+// current basis stays primal feasible but loses dual feasibility, so primal
+// simplex is the right restart; after a bound change it is the other way.
+void setResolveWithPrimal(OsiSolverInterface *solver, bool primal)
+{
+  solver->setHintParam(OsiDoDualInResolve, !primal, OsiHintDo);
+}
+
 struct BinaryInfo {
   int column;
   double distance; // |x - round(x)| in the kernel LP
@@ -184,6 +192,8 @@ bool CbcHeuristicKernelPump::buildKernelAndBuckets(OsiSolverInterface *lp,
 
   setLpTimeLimit(lp, secondsLeft());
   lp->resolve();
+  // Later solves on lp and its clones only change bounds.
+  setResolveWithPrimal(lp, false);
   if (!lp->isProvenOptimal())
     return false;
 
@@ -299,6 +309,9 @@ bool CbcHeuristicKernelPump::refineInitialKernel(const OsiSolverInterface *lp,
   repair->setObjective(zero.data());
   repair->setObjSense(1.0);
   repair->setDblParam(OsiObjOffset, 0.0);
+  // The kernel LP's optimum is feasible for the repair LP (the binaries it
+  // keeps at zero are the non-candidates), so its basis is a primal start.
+  setResolveWithPrimal(repair, true);
 
   bool feasible = false;
   while (true) {
@@ -445,12 +458,16 @@ int CbcHeuristicKernelPump::solution(double &objectiveValue, double *newSolution
   OsiSolverInterface *kernelLp = solver->clone();
   applyKernelObjective(kernelLp, binaries);
   kernelLp->setDblParam(OsiDualObjectiveLimit, COIN_DBL_MAX);
+  // The root basis is primal feasible; with a new objective it is not dual
+  // feasible, and on large models dual simplex from there can take longer
+  // than solving the root LP did.
+  setResolveWithPrimal(kernelLp, kernelObjective_ != KernelObjOriginal);
 
   std::vector< int > kernel;
   std::vector< std::vector< int > > buckets;
   bool built = buildKernelAndBuckets(kernelLp, binaries, kernel, buckets);
-  delete kernelLp;
   if (!built) {
+    delete kernelLp;
     if (logLevel > 1) {
       model_->messageHandler()->message(CBC_GENERAL, model_->messages())
         << "KernelPump: kernel LP not solved, skipping" << CoinMessageEol;
@@ -467,10 +484,11 @@ int CbcHeuristicKernelPump::solution(double &objectiveValue, double *newSolution
 
   // Subproblem: every binary outside the kernel fixed to zero.  The kernel
   // only grows, so one solver is kept and its bounds relaxed bucket by
-  // bucket, which also warm starts each LP from the previous one.
-  OsiSolverInterface *subproblem = solver->clone();
-  applyKernelObjective(subproblem, binaries);
-  subproblem->setDblParam(OsiDualObjectiveLimit, COIN_DBL_MAX);
+  // bucket, which also warm starts each LP from the previous one.  It starts
+  // from the kernel LP, whose optimal basis stays dual feasible when bounds
+  // are tightened.
+  OsiSolverInterface *subproblem = kernelLp;
+  kernelLp = NULL;
   std::vector< char > isBinary(numberColumns, 0);
   for (size_t i = 0; i < binaries.size(); i++) {
     isBinary[binaries[i]] = 1;
