@@ -4431,6 +4431,14 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
       if (type) {
         // is factorization okay?
         if (internalFactorize(1)) {
+          // problemStatus_==3 means the time limit was hit inside
+          // internalFactorize(), which from then on returns at once.  Stop
+          // here: the recovery below retries internalFactorize() until it
+          // succeeds, which would spin forever, and the "problemStatus_ = -3"
+          // further down would erase the time-limit signal.  Same as in
+          // ClpSimplexPrimal::statusOfProblemInPrimal().
+          if (problemStatus_ == 3)
+            return;
           // no - restore previous basis
           unflagVariables = false;
           assert(type == 1);
@@ -4469,6 +4477,8 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
           type = 2;
           // assert (internalFactorize(1)==0);
           if (internalFactorize(1)) {
+            if (problemStatus_ == 3)
+              return; // time limit, see above
             CoinMemcpyN(saveStatus_, numberColumns_ + numberRows_, status_);
             CoinMemcpyN(savedSolution_ + numberColumns_,
               numberRows_, rowActivityWork_);
@@ -4479,7 +4489,7 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
             matrix_->generalExpanded(this, 6, dummy);
             // debug
             int returnCode = internalFactorize(1);
-            while (returnCode) {
+            while (returnCode && problemStatus_ != 3) {
               // ouch
               // switch off dense
               int saveDense = factorization_->denseThreshold();
@@ -4491,6 +4501,8 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
               returnCode = internalFactorize(2);
               factorization_->setDenseThreshold(saveDense);
             }
+            if (problemStatus_ == 3)
+              return; // time limit, see above
             // get correct bounds on all variables
             resetFakeBounds(1);
           }
@@ -4597,6 +4609,9 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
     type = 2;
     // assert (internalFactorize(1)==0);
     if (internalFactorize(1)) {
+      // Time limit hit inside internalFactorize(): stop, as above.
+      if (problemStatus_ == 3)
+        return;
       CoinMemcpyN(saveStatus_, numberColumns_ + numberRows_, status_);
       CoinMemcpyN(savedSolution_ + numberColumns_,
         numberRows_, rowActivityWork_);
@@ -4607,7 +4622,7 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
       matrix_->generalExpanded(this, 6, dummy);
       // debug
       int returnCode = internalFactorize(1);
-      while (returnCode) {
+      while (returnCode && problemStatus_ != 3) {
         // ouch
         // switch off dense
         int saveDense = factorization_->denseThreshold();
@@ -4619,6 +4634,8 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
         returnCode = internalFactorize(2);
         factorization_->setDenseThreshold(saveDense);
       }
+      if (problemStatus_ == 3)
+        return; // time limit
       // get correct bounds on all variables
       resetFakeBounds(1);
     }
@@ -4736,6 +4753,9 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
               if (alphaAccuracy_ != -1.0)
                 alphaAccuracy_ = -2.0;
               if (internalFactorize(1)) {
+                // Time limit hit inside internalFactorize(): stop, as above.
+                if (problemStatus_ == 3)
+                  return;
                 CoinMemcpyN(saveStatus_, numberColumns_ + numberRows_, status_);
                 CoinMemcpyN(savedSolution_ + numberColumns_,
                   numberRows_, rowActivityWork_);
@@ -4746,7 +4766,7 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
                 matrix_->generalExpanded(this, 6, dummy);
                 // debug
                 int returnCode = internalFactorize(1);
-                while (returnCode) {
+                while (returnCode && problemStatus_ != 3) {
                   // ouch
                   // switch off dense
                   int saveDense = factorization_->denseThreshold();
@@ -4758,6 +4778,8 @@ void ClpSimplexDual::statusOfProblemInDual(int &lastCleaned, int type,
                   returnCode = internalFactorize(2);
                   factorization_->setDenseThreshold(saveDense);
                 }
+                if (problemStatus_ == 3)
+                  return; // time limit
               }
               resetFakeBounds(0);
               type = 2; // so will restore weights

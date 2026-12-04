@@ -2804,18 +2804,23 @@ bool ClpModel::hitMaximumIterations() const
   bool hitMax = (numberIterations_ >= intParam_[ClpMaxNumIteration]);
   if ((specialOptions_&0x10000000)!=0)
     return hitMax;
+  // Inside the simplex loops, check the clock only every 10 iterations.  Once
+  // a solve has stopped (problemStatus_ 3), always check it: callers such as
+  // OsiClpSolverInterface use status 3 && !hitMaximumIterations() to detect
+  // that Clp stopped because it was looping, and then solve again with
+  // another algorithm.  A stop on the time limit at an iteration count that
+  // is not a multiple of 10 must not be taken for that.
+  const bool checkClock = (numberIterations_ % 10) == 0 || problemStatus_ == 3;
   if ((dblParam_[ClpMaxSeconds] >= 0.0 &&
        dblParam_[ClpMaxSeconds]<4.0e7) &&
       !hitMax) {
-    // only check every 10 iterations
-    if ((numberIterations_%10)==0)
+    if (checkClock)
       hitMax = (CoinCpuTime() >= dblParam_[ClpMaxSeconds]);
   }
   if ((dblParam_[ClpMaxWallSeconds] >= 0.0 &&
        dblParam_[ClpMaxWallSeconds]<4.0e7) &&
       !hitMax) {
-    // only check every 10 iterations
-    if ((numberIterations_%10)==0)
+    if (checkClock)
       hitMax = (CoinWallclockTime() >= dblParam_[ClpMaxWallSeconds]);
   }
   return hitMax;
