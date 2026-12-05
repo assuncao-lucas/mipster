@@ -2308,8 +2308,14 @@ void CbcModel::branchAndBound(int doStatistics)
     */
   if (!feasible) {
     status_ = 0;
-    if (!solver_->isProvenPrimalInfeasible() && !solver_->isProvenDualInfeasible()
-      && !solver_->isDualObjectiveLimitReached() && maximumSecondsReached()) {
+    // Clp keeps secondary status 9 after a stop on the time limit, even when
+    // OsiClpSolverInterface then takes the stop for trouble and sets the
+    // status to infeasible ("Real real trouble - treat as infeasible").
+    OsiClpSolverInterface *clpRoot = dynamic_cast< OsiClpSolverInterface * >(solver_);
+    const bool clpStoppedOnTime = clpRoot && clpRoot->getModelPtr()->secondaryStatus() == 9;
+    if (!solver_->isProvenDualInfeasible() && maximumSecondsReached()
+      && (clpStoppedOnTime
+        || (!solver_->isProvenPrimalInfeasible() && !solver_->isDualObjectiveLimitReached()))) {
       // The root LP did not finish before the time limit: that proves
       // nothing about feasibility.
       handler_->message(CBC_MAXTIME, messages_) << CoinMessageEol;
@@ -6028,7 +6034,8 @@ void CbcModel::initialSolve()
   }
   solverCharacteristics_->setSolver(solver_);
   solver_->setHintParam(OsiDoInBranchAndCut, true, OsiHintDo, NULL);
-#ifdef CBC_HAS_CLP
+  // Not guarded by CBC_HAS_CLP: the autotools build never defines it, which
+  // compiled this time limit out.  Clp is part of this library.
   OsiClpSolverInterface *clpSolverTL
     = dynamic_cast< OsiClpSolverInterface * >(solver_);
   if (clpSolverTL && dblParam_[CbcMaximumSeconds] < 1.0e8) {
@@ -6036,16 +6043,13 @@ void CbcModel::initialSolve()
     double remaining = std::max(dblParam_[CbcMaximumSeconds] - getCurrentSeconds(), 0.0);
     clpSolverTL->getModelPtr()->setMaximumWallSeconds(remaining);
   }
-#endif
   solver_->initialSolve();
   solver_->setHintParam(OsiDoInBranchAndCut, false, OsiHintDo, NULL);
-#ifdef CBC_HAS_CLP
   if (clpSolverTL) {
     // Clear LP time limits - they were only for this initialSolve call.
     clpSolverTL->getModelPtr()->setMaximumSeconds(-1.0);
     clpSolverTL->getModelPtr()->setMaximumWallSeconds(-1.0);
   }
-#endif
   if (!solver_->isProvenOptimal()) {
     OsiClpSolverInterface *clpSolver
       = dynamic_cast< OsiClpSolverInterface * >(solver_);
