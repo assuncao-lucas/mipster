@@ -188,6 +188,47 @@ This part comes from reading the code. It was not observed directly.
 6. **Style.** Run `clang-format` on the two changed files only. Running
    `format-all-sources.sh` rewrites most of the tree with clang-format 23.
 
+## 5b. Second cause: preprocessing time limits compiled out
+
+After §3, MIPLIB 2017 still had 4 OVERTIME and 6 INFEASIBLE_WRONG runs. Their cause
+is separate from the dual hang.
+
+- **`CBC_HAS_CLP` is never defined by the autotools build** (`config.h` does not
+  have it; only `config_default.h` does). Every time-limit guard behind it was
+  compiled out: the LP deadlines in `CglPreProcess` and the remaining-time limit in
+  `CbcModel::initialSolve`. Preprocessing LPs and the LP after preprocessing ran
+  unbounded.
+- **Commits on this branch:**
+  - 216c732f: deadline on the LPs of the major-pass loop; when out of time,
+    `CbcSolver` skips the case A/B retries and reports "Stopped on time limit"
+    instead of "infeasible".
+  - 22b57079: the `CglPreProcess` LP deadlines are compiled in every build.
+  - d1a40503: the LP after preprocessing is time-limited; a Clp time stop at the
+    root (status 1, secondary 9, from the "Real real trouble" fallback) is reported
+    as a time stop, not as infeasibility.
+- **Still behind `CBC_HAS_CLP`, deliberately left alone:** Gomory/Twomir/MIR2 cuts,
+  `tightenBounds`, postprocess and several `CbcModel` blocks. Enabling them changes
+  solver behaviour beyond time limits; it is a separate upstream issue.
+
+## 5c. Results (MIPLIB 2017, 300 s, 6 parallel jobs, 239 instances)
+
+`make test`: 59/59 passed.
+
+| Status | master | §3 only | §3 + §5b |
+|---|---|---|---|
+| SOLVED | 41 | 43 | 43 |
+| TIMEOUT | 181 | 185 | 195 |
+| OVERTIME | 10 | 4 | 0 |
+| INFEASIBLE_WRONG | 6 | 6 | 0 |
+| INVALID_SOL | 1 | 1 | 1 |
+
+- Solutions found: 171 → 176. SGM(10) time over all runs: 240.4 s → 222.8 s.
+  Over the 41 instances solved by both master and the full branch, 45.7 s → 46.2 s.
+- Longest run: 1200 s (killed) → 930 s. The 930 s run is `supportcase7`, which is
+  INVALID_SOL at 930 s on master too; it is unrelated to this branch. Six more runs
+  end 30–65 s past the limit (dano3_5, ns1644855, rocII-5-11, snp-02-004-104,
+  supportcase12, supportcase42), the same as on master.
+
 ## 6. Delivery
 
 - Open an issue on h-g-s/mipster with §1–2 and the backtraces, then the PR from
