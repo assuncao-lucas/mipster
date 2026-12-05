@@ -4004,7 +4004,11 @@ int CbcSolver::preprocess(
 #endif
       solver2 = process.preProcessNonDefault(*saveSolver_, translate[preProcess_], numberPasses,
         tunePreProcess_);
-      if (!solver2) {
+      if (babModel_->getCurrentSeconds() >= babModel_->getMaximumSeconds()) {
+        // Out of time.  No model, or an LP that is not optimal, then means the
+        // time limit and not infeasibility; neither retry below could finish,
+        // and both would run past the limit.  See the !solver2 report below.
+      } else if (!solver2) {
         // Case A: preprocessing itself detected infeasibility —
         // retry with simpler settings (no double check possible)
         process.clean();
@@ -4106,7 +4110,19 @@ int CbcSolver::preprocess(
       preprocHandler = nullptr;
     }
   }
-  if (!solver2) {
+  const bool preprocessOutOfTime = !solver2
+    && babModel_->getCurrentSeconds() >= babModel_->getMaximumSeconds();
+  if (preprocessOutOfTime) {
+    // No model because time ran out, not because of infeasibility
+    printGeneralMessage(model_, "Pre-processing stopped on time limit");
+    integerStatus_ = 3; // stopped, with secondary status 4 = time
+    delete saveSolver_;
+    saveSolver_ = NULL;
+    model_.setProblemStatus(1);
+    model_.setSecondaryStatus(4);
+    babModel_->setProblemStatus(1);
+    babModel_->setSecondaryStatus(4);
+  } else if (!solver2) {
     printGeneralMessage(model_,
       "Pre-processing says infeasible or unbounded");
     if (preprocHandler)
@@ -4142,8 +4158,10 @@ int CbcSolver::preprocess(
     return 3;
   }
   if (!solver2) {
-    // preprocessing says infeasible — section closed by destructor below
-    statistics.result = "Problem proven infeasible";
+    // preprocessing says infeasible, or ran out of time — section closed by
+    // destructor below
+    statistics.result = preprocessOutOfTime ? "Stopped on time limit"
+                                            : "Problem proven infeasible";
     statistics.seconds = CoinCpuTime();
     statistics.elapsed_seconds = CoinWallclockTime();
     process.passInMessageHandler(model_.messageHandler());

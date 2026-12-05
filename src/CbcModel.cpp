@@ -2308,7 +2308,14 @@ void CbcModel::branchAndBound(int doStatistics)
     */
   if (!feasible) {
     status_ = 0;
-    if (!solver_->isProvenDualInfeasible()) {
+    if (!solver_->isProvenPrimalInfeasible() && !solver_->isProvenDualInfeasible()
+      && !solver_->isDualObjectiveLimitReached() && maximumSecondsReached()) {
+      // The root LP did not finish before the time limit: that proves
+      // nothing about feasibility.
+      handler_->message(CBC_MAXTIME, messages_) << CoinMessageEol;
+      status_ = 1;
+      secondaryStatus_ = 4;
+    } else if (!solver_->isProvenDualInfeasible()) {
       handler_->message(CBC_INFEAS, messages_) << CoinMessageEol;
       secondaryStatus_ = 1;
     } else {
