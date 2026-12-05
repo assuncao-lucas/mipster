@@ -205,6 +205,34 @@ static void test_ufl_solveLp(const UflInstance *inst)
   PASS(label);
 }
 
+/* ── Time limit seen after a stop ─────────────────────────────────────────── */
+
+/* hitMaximumIterations() samples the clock only every 10th iteration while
+   the simplex runs.  After a solve has stopped (status 3), it must read the
+   clock whatever the iteration count, or OsiClpSolverInterface takes a stop
+   on the time limit for cycling and solves again past the deadline. */
+static void test_time_limit_after_stop(const MdkpInstance *inst)
+{
+  char label[64];
+  snprintf(label, sizeof(label), "time limit after stop m=%d n=%d", inst->m, inst->n);
+
+  OsiClpSolverInterface si = buildMdkpLp(inst);
+  si.initialSolve();
+  ClpSimplex *clp = si.getModelPtr();
+  clp->setMaximumWallSeconds(0.0); // deadline: now
+  clp->setNumberIterations(7);     // not a multiple of 10
+
+  clp->setProblemStatus(3); // stopped: the clock must be read
+  if (!clp->hitMaximumIterations()) {
+    FAIL(label, "expired deadline not reported after a stop at iteration 7"); return;
+  }
+  clp->setMaximumWallSeconds(-1.0); // no limit
+  if (clp->hitMaximumIterations()) {
+    FAIL(label, "limit reported with no time limit set"); return;
+  }
+  PASS(label);
+}
+
 /* ── main ─────────────────────────────────────────────────────────────────── */
 
 int main()
@@ -222,6 +250,9 @@ int main()
   printf("\n-- UFL solveLp --\n");
   for (int k = 0; k < N_UFL_INSTANCES; k++)
     test_ufl_solveLp(&UFL_INSTANCES[k]);
+
+  printf("\n-- Clp time limit after a stop --\n");
+  test_time_limit_after_stop(&MDKP_INSTANCES[0]);
 
   printf("\n");
   if (nfail == 0)
