@@ -3740,8 +3740,9 @@ CglPreProcess::preProcessNonDefault(OsiSolverInterface &model,
         FILE *fp = handler_->filePointer();
         if (fp) {
           const char *stat = presolvedModel->isProvenOptimal() ? "optimal"
-            : presolvedModel->isProvenPrimalInfeasible() ? "infeasible"
-            : CoinGetTimeOfDay() >= preDeadline_ ? "time limit" : "not optimal";
+            : presolvedModel->isProvenPrimalInfeasible()       ? "infeasible"
+            : CoinGetTimeOfDay() >= preDeadline_               ? "time limit"
+                                                               : "not optimal";
           fprintf(fp, "  [Preproc LP pass %d] initialSolve: %.2fs  iters=%d  obj=%.6g  (%s)\n",
             iPass - doInitialPresolve + 1,
             CoinWallclockTime() - inspectLpStart1,
@@ -3895,8 +3896,9 @@ CglPreProcess::preProcessNonDefault(OsiSolverInterface &model,
 	   FILE *fp = handler_->filePointer();
 	   if (fp) {
 	     const char *stat = newModel->isProvenOptimal() ? "optimal"
-	       : newModel->isProvenPrimalInfeasible() ? "infeasible"
-	       : CoinGetTimeOfDay() >= preDeadline_ ? "time limit" : "not optimal";
+	       : newModel->isProvenPrimalInfeasible()       ? "infeasible"
+	       : CoinGetTimeOfDay() >= preDeadline_         ? "time limit"
+	                                                    : "not optimal";
 	     fprintf(fp, "  [Preproc LP pass %d] resolve after cuts: %.2fs  iters=%d  obj=%.6g  (%s)"
 	       "  dualInfBefore=%d  primalInfBefore=%d  perturb=%d\n",
 	       iPass - doInitialPresolve + 1,
